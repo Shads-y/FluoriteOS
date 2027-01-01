@@ -1,13 +1,8 @@
 AsmCompile = nasm
 CCompile = gcc
 Linker = ld
-ARM64_CCompile = clang
-ARM64_Linker = ld.lld
 ISO = Fluorite.iso
 ISOPackage = xorriso
-OVMF_CODE = ovmf/OVMF.fd
-VNC_PORT ?= 5900
-VNC_DISPLAY = $(shell echo $$(($(VNC_PORT) - 5900)))
 
 CFLAGS = -Wall -Wextra -std=gnu11 \
 		 -ffreestanding \
@@ -57,19 +52,7 @@ $(ISO): Crystalline.bin limine.conf cd-uefi.bin
 	cp cd-uefi.bin iso_root/
 	$(ISOPackage) -as mkisofs -R -r -J --efi-boot cd-uefi.bin -efi-boot-part --efi-boot-image -o $(ISO) iso_root
 
-#ignore this
-run: $(ISO)
-	./run-vnc-workflow.sh
-
-import-github:
-	./scripts/import-to-github.sh
-
-start: clean
-	$(MAKE) Fluorite.iso
-	./run-vnc-workflow.sh
-#ignore this
-
 clean:
 	rm -rf *.o kernel.bin $(ISO) iso_root
 
-.PHONY: all run arm64 run-arm64 import-github clean start
+.PHONY: all run clean start
